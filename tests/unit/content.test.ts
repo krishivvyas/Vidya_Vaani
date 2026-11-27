@@ -44,8 +44,8 @@ describe("examiner speech", () => {
   it("praises, explains missing points and handles no coverage", () => {
     expect(composeFeedback("gu-en", 80, ["mutual exclusion"], [], "")).toMatch(/Saras/);
     const partial = composeFeedback("hi-en", 50, ["a", "b", "c"], ["x", "y"], "hint here");
-    expect(partial).toMatch(/a & b/);
-    expect(partial).toMatch(/x & y/);
+    expect(partial).toMatch(/a aur b/);
+    expect(partial).toMatch(/x aur y/);
     expect(composeFeedback("mr-en", 0, [], ["x"], "")).toMatch(/harkat/);
   });
   it("fills every template in every language", () => {

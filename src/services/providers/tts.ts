@@ -6,7 +6,7 @@ import type { TtsProvider } from "@/types/providers";
 import { base64ToBytes } from "@/utils/base64";
 import { concatWavs } from "@/utils/wavConcat";
 import { chimeSamples, encodeWav } from "@/utils/wav";
-import { type FetchLike, ProviderError, requestJson } from "../http";
+import { type FetchLike, ProviderError, requestJson, requestWithRetry } from "../http";
 
 const SARVAM_MAX_CHARS = 450;
 
@@ -54,6 +54,37 @@ export function createSarvamTts(apiKey: string, fetchImpl?: FetchLike): TtsProvi
     async synthesize(text, language) {
       const parts = await Promise.all(splitForTts(text).map((p) => one(p, language)));
       return concatWavs(parts);
+    },
+  };
+}
+
+export interface OpenAiTtsConfig {
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+  voice: string;
+  fetchImpl?: FetchLike;
+}
+
+const VOICE_STYLE =
+  "Speak as a warm, encouraging Indian college examiner with a natural Indian accent. The text mixes English technical terms with romanized Gujarati, Hindi, Marathi or Tamil: pronounce those words the Indian way, at a calm, friendly pace.";
+
+/** Natural neural voice via any OpenAI-compatible /audio/speech endpoint (optional). */
+export function createOpenAiTts(cfg: OpenAiTtsConfig): TtsProvider {
+  return {
+    name: "openai-tts",
+    available: cfg.apiKey.length > 0,
+    async synthesize(text) {
+      const response = await requestWithRetry(
+        `${cfg.baseUrl}/audio/speech`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${cfg.apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: cfg.model, voice: cfg.voice, input: text, instructions: VOICE_STYLE, response_format: "wav" }),
+        },
+        { timeoutMs: TIMEOUTS.ttsMs, fetchImpl: cfg.fetchImpl },
+      );
+      return new Uint8Array(await response.arrayBuffer());
     },
   };
 }

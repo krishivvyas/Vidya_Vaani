@@ -6,7 +6,7 @@
 | 2 | `npm run typecheck` (strict, noUncheckedIndexedAccess) | PASS, 0 errors |
 | 3 | `npm run lint` (`--max-warnings=0`, ≤180 lines/file, ≤40 lines/function) | PASS, 0 errors / 0 warnings |
 | 4 | `npm run build` | PASS |
-| 5 | `npm run test:coverage`: 9 files, 103 tests | PASS |
+| 5 | `npm run test:coverage`: 11 files, 113 tests (coverage thresholds 90 % on all four metrics) | PASS |
 | 6 | Startup with **no keys and no .env**: main screen loads | PASS |
 | 7 | API (a) clean Hinglish answer → valid JSON, positive feedback | PASS |
 | 8 | API (b) noisy answer, confidence 0.30 → retry prompt, `scores: null` (no penalty) | PASS |
@@ -24,16 +24,16 @@
 
 | Scope | Statements | Branches | Functions | Lines |
 |---|---|---|---|---|
-| All | 97.47 % | 90.52 % | 97.18 % | 98.04 % |
-| utils | 99.59 % | 93.86 % | 100 % | 99.74 % |
-| services | 93.63 % | 85.52 % | 92.5 % | 95.14 % |
-| services/providers | 99.19 % | 90.76 % | 97.91 % | 99.05 % |
+| All | 98.47 % | 92.75 % | 98.81 % | 98.5 % |
+| utils | 99.62 % | 93.94 % | 100 % | 99.76 % |
+| services | 96.36 % | 91.4 % | 97.5 % | 96.26 % |
+| services/providers | 99.21 % | 91.04 % | 98 % | 99.09 % |
 
 ## Test layers
 
 | Layer | Tests |
 |---|---|
-| Pure logic (scoring, thresholds, VAD, WAV, phonetic, language, glossary) | 58 |
+| Pure logic (scoring, thresholds, VAD, WAV, phonetic, language, glossary, voice choice) | 61 |
 | Sanitizers and validators | 11 |
-| Service contract (timeouts, 429, fallback, providers, tokens, extraction) | 25 |
+| Service contract (timeouts, 429, fallback, providers, tokens, extraction, branches) | 32 |
 | End-to-end journey with mocked providers | 9 |

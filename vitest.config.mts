@@ -11,7 +11,7 @@ export default defineConfig({
       provider: "v8",
       include: ["src/utils/**", "src/services/**"],
       reporter: ["text", "json-summary"],
-      thresholds: { lines: 90, statements: 90, functions: 90, branches: 80 },
+      thresholds: { lines: 90, statements: 90, functions: 90, branches: 90 },
     },
   },
 });

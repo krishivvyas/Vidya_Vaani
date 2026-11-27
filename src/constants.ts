@@ -77,4 +77,6 @@ export const DEFAULT_MODELS = {
   sarvamStt: "saarika:v2.5",
   sarvamTts: "bulbul:v2",
   sarvamSpeaker: "anushka",
+  tts: "gpt-4o-mini-tts",
+  ttsVoice: "coral",
 } as const;

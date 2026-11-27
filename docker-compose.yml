@@ -14,6 +14,10 @@ services:
       STT_BASE_URL: ${STT_BASE_URL:-}
       STT_MODEL: ${STT_MODEL:-}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      TTS_API_KEY: ${TTS_API_KEY:-}
+      TTS_BASE_URL: ${TTS_BASE_URL:-}
+      TTS_MODEL: ${TTS_MODEL:-}
+      TTS_VOICE: ${TTS_VOICE:-}
       SESSION_SECRET: ${SESSION_SECRET:-}
       OCR_LANGS: ${OCR_LANGS:-eng}
     restart: unless-stopped

@@ -131,14 +131,14 @@ export function resample(input: Float32Array, fromRate: number, toRate: number):
 }
 
 /** Soft two-note chime used as the offline "examiner is speaking" earcon. */
-export function chimeSamples(sampleRate: number, ms = 360): Int16Array {
+export function chimeSamples(sampleRate: number, ms = 240): Int16Array {
   const total = Math.round((sampleRate * ms) / 1000);
   const out = new Int16Array(total);
   for (let i = 0; i < total; i += 1) {
     const t = i / sampleRate;
-    const freq = i < total / 2 ? 660 : 880;
+    const freq = i < total / 2 ? 523 : 784;
     const envelope = Math.sin((Math.PI * i) / total);
-    out[i] = Math.round(Math.sin(2 * Math.PI * freq * t) * envelope * 6000) || 1;
+    out[i] = Math.round(Math.sin(2 * Math.PI * freq * t) * envelope * 2500) || 1;
   }
   return out;
 }

@@ -3,9 +3,12 @@ import { PHRASES, fillTemplate } from "@/data/phrases";
 import type { LanguageMode } from "@/types/language";
 import type { Scorecard } from "@/types/viva";
 
-function joinList(items: readonly string[]): string {
+const AND: Record<LanguageMode, string> = { "gu-en": "ane", "hi-en": "aur", "mr-en": "ani", "ta-en": "matrum" };
+
+/** Spoken list joining ("A, B aur C") instead of "&", which TTS reads awkwardly. */
+function joinList(items: readonly string[], language: LanguageMode): string {
   if (items.length <= 1) return items[0] ?? "";
-  return `${items.slice(0, -1).join(", ")} & ${items[items.length - 1]}`;
+  return `${items.slice(0, -1).join(", ")} ${AND[language]} ${items[items.length - 1]}`;
 }
 
 export function composeFeedback(
@@ -18,8 +21,8 @@ export function composeFeedback(
   const p = PHRASES[language];
   const parts: string[] = [];
   if (covered.length === 0) parts.push(p.weak);
-  else parts.push(fillTemplate(accuracy >= 75 ? p.praise : p.partial, { covered: joinList(covered.slice(0, 2)) }));
-  if (missing.length > 0) parts.push(fillTemplate(p.missing, { missing: joinList(missing.slice(0, 2)), hint }));
+  else parts.push(fillTemplate(accuracy >= 75 ? p.praise : p.partial, { covered: joinList(covered.slice(0, 2), language) }));
+  if (missing.length > 0) parts.push(fillTemplate(p.missing, { missing: joinList(missing.slice(0, 2), language), hint }));
   return parts.join(" ");
 }
 

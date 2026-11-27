@@ -90,7 +90,8 @@ Every variable is **optional** (see [`.env.example`](.env.example)). Placeholder
 |---|---|---|
 | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | Any **OpenAI-compatible** chat API (Groq free tier by default, OpenAI, Ollama, vLLM, Gemini-compat) for grading and question generation | Offline rubric grader and template questions |
 | `STT_API_KEY`, `STT_BASE_URL`, `STT_MODEL` | Whisper-compatible speech-to-text with the **glossary as vocabulary prompt**. Defaults to the LLM key and base URL | Browser live captions are used as the transcript |
-| `SARVAM_API_KEY` | Sarvam **Saarika** Indic STT and **Bulbul** Indic TTS voices | Browser `speechSynthesis` voice plus a WAV chime |
+| `SARVAM_API_KEY` | Sarvam **Saarika** Indic STT and **Bulbul** Indic TTS voices (most natural for Indian languages) | Next TTS option below, else the best browser voice |
+| `TTS_API_KEY`, `TTS_BASE_URL`, `TTS_MODEL`, `TTS_VOICE` | Natural neural voice from any OpenAI-compatible `/audio/speech` API (default `gpt-4o-mini-tts`, voice `coral`, styled as a warm Indian examiner) | Best available browser voice plus a soft WAV chime |
 | `SESSION_SECRET` | Encrypts the session token that carries the hidden rubric | Uses the Vercel deployment URL, or a per-process random secret in Docker |
 | `OCR_LANGS` | Tesseract languages for photo uploads, e.g. `eng+hin+guj` | `eng` |
 
@@ -159,7 +160,7 @@ npm run build
 npm run smoke -- http://localhost:3000   # live API checks against a running server (no keys)
 ```
 
-The four test layers (103 tests):
+The four test layers (113 tests):
 
 | Layer | Files | What it proves |
 |---|---|---|
@@ -204,7 +205,7 @@ scripts/api-smoke.mjs  live API smoke test
 - The offline grader is keyword/rubric based. It recognises concepts but cannot judge reasoning the way an LLM can.
 - Scanned PDFs have no text layer. Upload a photo of the page instead, which goes through OCR.
 - Marathi and Hindi share Devanagari, so script-only detection labels Marathi as `hi`. Romanized markers still separate them.
-- Browser voices for Gujarati, Marathi and Tamil vary by OS. Add `SARVAM_API_KEY` for natural Indic voices.
+- Without a TTS key, voice quality depends on the browser. VidyaVaani waits for voices to load, then picks the most natural one (Edge "Online (Natural)" voices, Google voices, Indian English first) and speaks phrase by phrase. Microsoft Edge gives the best free voices. For a truly human voice, set `SARVAM_API_KEY` or `TTS_API_KEY`.
 - OCR downloads Tesseract language data on first use, which needs internet.
 
 ## Docs
