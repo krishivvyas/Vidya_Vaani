@@ -9,6 +9,8 @@ export interface AppConfig {
   sttBaseUrl: string;
   sttModel: string;
   sarvamApiKey: string;
+  sarvamTtsModel: string;
+  sarvamSpeaker: string;
   ttsApiKey: string;
   ttsBaseUrl: string;
   ttsModel: string;
@@ -33,6 +35,8 @@ export function loadConfig(env: Env = process.env): AppConfig {
     sttBaseUrl: read(env, "STT_BASE_URL", read(env, "LLM_BASE_URL", PROVIDER_ENDPOINTS.groqBase)).replace(/\/+$/, ""),
     sttModel: read(env, "STT_MODEL", DEFAULT_MODELS.stt),
     sarvamApiKey: read(env, "SARVAM_API_KEY"),
+    sarvamTtsModel: read(env, "SARVAM_TTS_MODEL", DEFAULT_MODELS.sarvamTts),
+    sarvamSpeaker: read(env, "SARVAM_TTS_SPEAKER", DEFAULT_MODELS.sarvamSpeaker),
     ttsApiKey: read(env, "TTS_API_KEY"),
     ttsBaseUrl: read(env, "TTS_BASE_URL", PROVIDER_ENDPOINTS.openAiBase).replace(/\/+$/, ""),
     ttsModel: read(env, "TTS_MODEL", DEFAULT_MODELS.tts),

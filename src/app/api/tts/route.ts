@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     const text = sanitizeLine(body?.text, 600);
     if (!text) throw new AppError("bad_request");
     const notices: string[] = [];
-    const audio = await synthesizeSpeech(text, toLanguageMode(body?.language), getRuntime().tts, notices);
+    const audio = await synthesizeSpeech({ display: text, speech: text }, toLanguageMode(body?.language), getRuntime().tts, notices);
     return ok({ audio, notices });
   } catch (error) {
     return errorResponse(error);

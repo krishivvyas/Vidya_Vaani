@@ -14,10 +14,16 @@ Starvation is different from deadlock: in starvation a process waits indefinitel
     {
       topic: "Deadlock conditions",
       text: {
+        en: "What is a deadlock in an operating system? Explain its four conditions.",
         "gu-en": "Operating system ma deadlock su che, ane teni char conditions samjhavo?",
         "hi-en": "Operating system mein deadlock kya hota hai, aur uski chaar conditions samjhaiye?",
         "mr-en": "Operating system madhe deadlock mhanje kay, ani tyachya char conditions samjhavun sanga?",
         "ta-en": "Operating system-la deadlock na enna, adhoda naalu conditions-a vilakkunga?",
+      },
+      speech: {
+        "gu-en": "Operating system માં deadlock શું છે, અને તેની ચાર conditions સમજાવો?",
+        "hi-en": "Operating system में deadlock क्या होता है, और उसकी चार conditions समझाइए?",
+        "mr-en": "Operating system मध्ये deadlock म्हणजे काय, आणि त्याच्या चार conditions समजावून सांगा?",
       },
       rubric: [
         { concept: "processes blocked waiting for each other's resources", keywords: ["waiting", "blocked", "resource", "wait"] },
@@ -30,10 +36,16 @@ Starvation is different from deadlock: in starvation a process waits indefinitel
     {
       topic: "Banker's algorithm",
       text: {
+        en: "How does the Banker's algorithm work in deadlock avoidance, and what is a safe state?",
         "gu-en": "Deadlock avoidance ma Banker's algorithm kevi rite kaam kare che, ane safe state etle su?",
         "hi-en": "Deadlock avoidance mein Banker's algorithm kaise kaam karta hai, aur safe state kya hai?",
         "mr-en": "Deadlock avoidance madhe Banker's algorithm kasa kaam karto, ani safe state mhanje kay?",
         "ta-en": "Deadlock avoidance-la Banker's algorithm epdi work aagudhu, safe state na enna?",
+      },
+      speech: {
+        "gu-en": "Deadlock avoidance માં Banker's algorithm કેવી રીતે કામ કરે છે, અને safe state એટલે શું?",
+        "hi-en": "Deadlock avoidance में Banker's algorithm कैसे काम करता है, और safe state क्या है?",
+        "mr-en": "Deadlock avoidance मध्ये Banker's algorithm कसा काम करतो, आणि safe state म्हणजे काय?",
       },
       rubric: [
         { concept: "advance information about maximum resource need", keywords: ["advance", "maximum", "need", "in advance"] },
@@ -45,10 +57,16 @@ Starvation is different from deadlock: in starvation a process waits indefinitel
     {
       topic: "Deadlock vs starvation",
       text: {
+        en: "What is the difference between deadlock and starvation? Give an example.",
         "gu-en": "Deadlock ane starvation vacche su difference che? Ek example aapo.",
         "hi-en": "Deadlock aur starvation mein kya difference hai? Ek example dijiye.",
         "mr-en": "Deadlock ani starvation madhe kay farak aahe? Ek example dya.",
         "ta-en": "Deadlock-kum starvation-kum enna difference? Oru example kudunga.",
+      },
+      speech: {
+        "gu-en": "Deadlock અને starvation વચ્ચે શું difference છે? એક example આપો.",
+        "hi-en": "Deadlock और starvation में क्या difference है? एक example दीजिए।",
+        "mr-en": "Deadlock आणि starvation मध्ये काय फरक आहे? एक example द्या।",
       },
       rubric: [
         { concept: "deadlock means no process can proceed", keywords: ["no progress", "none", "stuck", "all blocked"] },

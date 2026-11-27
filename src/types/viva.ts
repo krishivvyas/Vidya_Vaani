@@ -9,6 +9,8 @@ export interface VivaQuestion {
   id: string;
   topic: string;
   text: string;
+  /** Native-script version for the voice (falls back to `text`). */
+  speech?: string;
   rubric: RubricPoint[];
 }
 
@@ -76,7 +78,10 @@ export interface AudioPayload {
   base64: string;
   mime: "audio/wav";
   speakWithBrowser: boolean;
+  /** What the voice says (native script when available). */
   text: string;
+  /** Romanized fallback for devices without a voice in the native language. */
+  displayText: string;
 }
 
 export interface IngestResponse {

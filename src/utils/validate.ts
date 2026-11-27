@@ -1,7 +1,7 @@
 import type { LanguageMode } from "@/types/language";
 import type { Scores } from "@/types/viva";
 
-export const LANGUAGE_MODES: readonly LanguageMode[] = ["gu-en", "hi-en", "mr-en", "ta-en"];
+export const LANGUAGE_MODES: readonly LanguageMode[] = ["en", "gu-en", "hi-en", "mr-en", "ta-en"];
 
 export function isLanguageMode(value: unknown): value is LanguageMode {
   return typeof value === "string" && (LANGUAGE_MODES as readonly string[]).includes(value);

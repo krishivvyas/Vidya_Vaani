@@ -53,7 +53,9 @@ export function createSarvamStt(apiKey: string, fetchImpl?: FetchLike): SttProvi
       const form = new FormData();
       form.append("file", wavBlob(input.wav), "answer.wav");
       form.append("model", DEFAULT_MODELS.sarvamStt);
+      form.append("mode", "codemix");
       form.append("language_code", "unknown");
+      if (input.vocabulary.length > 0) form.append("keyterms", JSON.stringify(input.vocabulary.slice(0, 20).map((t) => sanitizeLine(t, 60))));
       const body = await requestJson<{ transcript?: string; language_probability?: number }>(
         PROVIDER_ENDPOINTS.sarvamStt,
         { method: "POST", headers: { "api-subscription-key": apiKey }, body: form },

@@ -37,12 +37,16 @@ export interface GradeResult {
   missing: string[];
   feedback: string;
   followUp: string;
+  /** Native-script versions for the voice; fall back to the romanized fields. */
+  feedbackSpeech: string;
+  followUpSpeech: string;
   provider: string;
 }
 
 export interface GeneratedQuestion {
   topic: string;
   text: string;
+  speech?: string;
   rubric: { concept: string; keywords: string[] }[];
 }
 

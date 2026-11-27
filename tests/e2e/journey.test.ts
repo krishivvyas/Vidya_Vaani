@@ -59,6 +59,8 @@ describe("end-to-end viva journey (mocked providers)", () => {
     expect(JSON.stringify(session)).not.toContain("rubric");
     expect(session.glossary).toContain("deadlock");
     checkAudio(session.audio);
+    expect(session.audio.text).toContain("Operating system માં deadlock શું છે");
+    expect(session.audio.displayText).toContain("Operating system ma deadlock su che");
   });
 
   it("(a) clean Gujarati-English answer: positive feedback, next question", async () => {
@@ -74,6 +76,7 @@ describe("end-to-end viva journey (mocked providers)", () => {
     const data = await sendTurn({ sessionToken: token, audioBase64: audio(4000) });
     expect(data.status).toBe("retry");
     expect(data.feedback_speech).toBe("Awaaz clear nathi aavti, please mic najik rakhine fari bolo.");
+    expect(data.audio.text).toBe("અવાજ ક્લિયર નથી આવતો, પ્લીઝ માઇક નજીક રાખીને ફરી બોલો.");
     expect(data.scores).toBeNull();
     expect(data.question_number).toBe(2);
     token = data.session_token;
@@ -152,5 +155,18 @@ describe("API edge cases never crash", () => {
     expect((await tts(post({ text: "" }))).status).toBe(400);
     const h = (await (await health()).json()) as { status: string };
     expect(h.status).toBe("ok");
+  });
+});
+
+describe("English mode end to end", () => {
+  it("runs a turn in plain English", async () => {
+    setRuntime(null);
+    const res = await ingest(post({ sampleId: "oop-polymorphism", language: "en" }));
+    const s = (await res.json()) as IngestResponse;
+    expect(s.questions[0]?.text).toBe("What is polymorphism in OOP, and why is it useful?");
+    expect(s.intro_speech).toMatch(/^Hello! I am your viva examiner/);
+    const t = await sendTurn({ sessionToken: s.sessionToken, clientTranscript: "Polymorphism means many forms, the same method name works for different types, which gives flexibility and reusability.", clientConfidence: 0.9 });
+    expect(t.status).toBe("graded");
+    expect(t.feedback_speech).toMatch(/^Excellent!/);
   });
 });

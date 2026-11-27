@@ -22,6 +22,25 @@ export interface PhraseSet {
 }
 
 export const PHRASES: Record<LanguageMode, PhraseSet> = {
+  en: {
+    retry: "Your voice is not clear. Please keep the mic closer and say it again.",
+    nudge: "Say whatever you remember, or say 'skip'.",
+    intro: "Hello! I am your viva examiner. We will do {n} questions. First question: {q}",
+    praise: "Excellent! Your logic about {covered} is correct.",
+    partial: "Good attempt. {covered} is correct.",
+    weak: "No problem, let us understand it together.",
+    missing: "But {missing} is also important. {hint}",
+    followUp: "Now a follow-up question: {q}",
+    followUpQuestion: "Explain a little more about {concept}, with an example.",
+    next: "Okay, next question: {q}",
+    skip: "No problem. {hint}",
+    summary: "Your viva is complete. Your overall readiness is {overall} percent. {level} Practise {weak} again.",
+    ready: "You are ready for the viva!",
+    almost: "You are almost ready.",
+    practice: "You need a little more practice.",
+    question: "What is {term} in {topic}, and why is it important? Explain.",
+    practiceIntro: "Let us practise {topic} again. {q}",
+  },
   "gu-en": {
     retry: "Awaaz clear nathi aavti, please mic najik rakhine fari bolo.",
     nudge: "Jetlu yaad che etlu bolo, athva 'skip' kaho.",

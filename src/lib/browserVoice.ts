@@ -1,5 +1,5 @@
 /** Free on-device TTS used when no cloud TTS key is configured, tuned to sound less robotic. */
-import { rankVoice, splitIntoPhrases } from "@/utils/voice";
+import { planSpeech, splitIntoPhrases } from "@/utils/voice";
 
 const VOICE_WAIT_MS = 1500;
 
@@ -15,25 +15,11 @@ function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
-async function pickVoice(bcp47: string): Promise<SpeechSynthesisVoice | null> {
-  const voices = await loadVoices();
-  let best: SpeechSynthesisVoice | null = null;
-  let bestScore = -1;
-  for (const voice of voices) {
-    const score = rankVoice({ name: voice.name, lang: voice.lang, localService: voice.localService }, bcp47);
-    if (score > bestScore) {
-      best = voice;
-      bestScore = score;
-    }
-  }
-  return best;
-}
-
-function speakPhrase(text: string, voice: SpeechSynthesisVoice | null): Promise<void> {
+function speakPhrase(text: string, voice: SpeechSynthesisVoice | null, fallbackLang: string): Promise<void> {
   return new Promise((resolve) => {
     const utterance = new SpeechSynthesisUtterance(text);
     if (voice) utterance.voice = voice;
-    utterance.lang = voice?.lang ?? "en-IN";
+    utterance.lang = voice?.lang ?? fallbackLang;
     // Natural/online voices sound best at normal speed; local voices are clearer slightly slower.
     utterance.rate = voice && !voice.localService ? 1 : 0.92;
     utterance.pitch = 1.05;
@@ -45,12 +31,16 @@ function speakPhrase(text: string, voice: SpeechSynthesisVoice | null): Promise<
   });
 }
 
-/** Speak phrase by phrase: natural pauses, and avoids Chrome cutting off long utterances. */
-export async function speakWithBrowserVoice(text: string, bcp47: string): Promise<void> {
-  if (typeof window === "undefined" || !("speechSynthesis" in window) || !text.trim()) return;
-  const voice = await pickVoice(bcp47);
+/**
+ * Speaks native-script `speech` with a native voice when the device has one, else the romanized
+ * `display` text with an Indian-English voice. Phrase by phrase for natural pauses (and to avoid
+ * Chrome cutting off long utterances).
+ */
+export async function speakWithBrowserVoice(speech: string, display: string, bcp47: string): Promise<void> {
+  if (typeof window === "undefined" || !("speechSynthesis" in window) || !(speech.trim() || display.trim())) return;
+  const plan = planSpeech(await loadVoices(), bcp47, speech, display);
   window.speechSynthesis.cancel();
-  for (const phrase of splitIntoPhrases(text)) {
-    await speakPhrase(phrase, voice);
+  for (const phrase of splitIntoPhrases(plan.text)) {
+    await speakPhrase(phrase, plan.voice, bcp47);
   }
 }

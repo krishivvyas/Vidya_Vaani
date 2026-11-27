@@ -14,6 +14,12 @@ export class AudioEngine {
   private vad: VadState = initialVadState;
   private source: AudioBufferSourceNode | null = null;
   private onVad: (event: VadEvent) => void = () => undefined;
+  private muted = false;
+
+  /** While muted (examiner speaking mid-answer) frames are neither recorded nor fed to VAD. */
+  setMuted(muted: boolean): void {
+    this.muted = muted;
+  }
 
   getAnalyser(): AnalyserNode | null {
     return this.analyser;
@@ -48,6 +54,7 @@ export class AudioEngine {
   }
 
   private handleFrame(frame: Float32Array, sampleRate: number): void {
+    if (this.muted) return;
     this.frames.push(frame);
     const { state, event } = stepVad(this.vad, rms(frame), (frame.length / sampleRate) * 1000);
     this.vad = state;
@@ -93,8 +100,8 @@ export class AudioEngine {
     });
   }
 
-  speakText(text: string, bcp47: string): Promise<void> {
-    return speakWithBrowserVoice(text, bcp47);
+  speakText(speech: string, display: string, bcp47: string): Promise<void> {
+    return speakWithBrowserVoice(speech, display, bcp47);
   }
 
   stopPlayback(): void {

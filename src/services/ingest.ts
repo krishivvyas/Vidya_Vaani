@@ -6,7 +6,7 @@ import type { LanguageMode } from "@/types/language";
 import type { GeneratedQuestion } from "@/types/providers";
 import type { IngestResponse, Session, VivaQuestion } from "@/types/viva";
 import { splitIntoChunks } from "@/utils/chunks";
-import { introSpeech } from "@/utils/feedback";
+import { type Utterance, both, introSpeech } from "@/utils/feedback";
 import { extractGlossary } from "@/utils/glossary";
 import { generateOfflineQuestions } from "@/utils/offlineQuestions";
 import { sanitizeForPrompt, sanitizeLine } from "@/utils/sanitize";
@@ -30,7 +30,7 @@ function toQuestions(generated: readonly GeneratedQuestion[]): VivaQuestion[] {
 async function generateQuestions(input: ChapterInput, glossary: string[], runtime: Runtime, notices: string[]) {
   if (input.sample) {
     const lang = input.language;
-    return input.sample.questions.map((q) => ({ topic: q.topic, text: q.text[lang], rubric: q.rubric }));
+    return input.sample.questions.map((q) => ({ topic: q.topic, text: q.text[lang], speech: q.speech[lang], rubric: q.rubric }));
   }
   const fromProviders = await runChain(
     runtime.llm.filter((llm) => llm.name !== "offline"),
@@ -57,7 +57,7 @@ export function createSession(input: ChapterInput, glossary: string[], questions
   };
 }
 
-export async function publicSession(session: Session, runtime: Runtime, notices: string[], intro: string) {
+export async function publicSession(session: Session, runtime: Runtime, notices: string[], intro: Utterance) {
   const audio = await synthesizeSpeech(intro, session.language, runtime.tts, notices);
   const response: IngestResponse = {
     sessionId: session.id,
@@ -66,7 +66,7 @@ export async function publicSession(session: Session, runtime: Runtime, notices:
     language: session.language,
     glossary: session.glossary,
     questions: session.questions.map(({ id, topic, text }) => ({ id, topic, text })),
-    intro_speech: intro,
+    intro_speech: intro.display,
     audio,
     notices,
   };
@@ -82,6 +82,7 @@ export async function ingestChapter(input: ChapterInput, runtime: Runtime): Prom
   const questions = toQuestions(await generateQuestions(safeInput, glossary, runtime, notices));
   if (questions.length === 0) throw new AppError("empty_text");
   const session = createSession(safeInput, glossary, questions);
-  const first = questions[0]?.text ?? "";
-  return publicSession(session, runtime, notices, introSpeech(input.language, questions.length, first));
+  const first = questions[0];
+  const intro = both((v) => introSpeech(input.language, questions.length, (v === "speech" ? first?.speech : undefined) ?? first?.text ?? "", v));
+  return publicSession(session, runtime, notices, intro);
 }

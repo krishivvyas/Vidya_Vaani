@@ -49,6 +49,8 @@ export function createOpenAiLlm(apiKey: string, baseUrl: string, model: string, 
         missing: g.missing.map((m) => sanitizeLine(m, 120)),
         feedback: sanitizeLine(g.feedback_speech, 600),
         followUp: sanitizeLine(g.follow_up_question, 300),
+        feedbackSpeech: sanitizeLine(g.feedback_native || g.feedback_speech, 600),
+        followUpSpeech: sanitizeLine(g.follow_up_native || g.follow_up_question, 300),
         provider: "llm",
       };
     },

@@ -36,7 +36,7 @@ with 60–100 students cannot give each one personal oral practice.
 
 ## What it does
 
-1. **Setup.** Pick a language mode (Gujarati-English, Hinglish, Marathi-English, Tamil-English) and upload a chapter
+1. **Setup.** Pick a language mode (English, Gujarati-English, Hinglish, Marathi-English, Tamil-English) and upload a chapter
    (PDF, photo with OCR, or .txt), or pick a built-in sample. VidyaVaani extracts the text, builds a technical
    glossary and creates **3 conceptual viva questions with hidden grading rubrics**.
 2. **Live Viva Studio.** One screen, a reactive waveform, a big mic button and **no text boxes**. The examiner
@@ -90,7 +90,7 @@ Every variable is **optional** (see [`.env.example`](.env.example)). Placeholder
 |---|---|---|
 | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | Any **OpenAI-compatible** chat API (Groq free tier by default, OpenAI, Ollama, vLLM, Gemini-compat) for grading and question generation | Offline rubric grader and template questions |
 | `STT_API_KEY`, `STT_BASE_URL`, `STT_MODEL` | Whisper-compatible speech-to-text with the **glossary as vocabulary prompt**. Defaults to the LLM key and base URL | Browser live captions are used as the transcript |
-| `SARVAM_API_KEY` | Sarvam **Saarika** Indic STT and **Bulbul** Indic TTS voices (most natural for Indian languages) | Next TTS option below, else the best browser voice |
+| `SARVAM_API_KEY` | Sarvam **Saaras v4** Indic STT and **Bulbul** Indic TTS voices (most natural for Indian languages) | Next TTS option below, else the best browser voice |
 | `TTS_API_KEY`, `TTS_BASE_URL`, `TTS_MODEL`, `TTS_VOICE` | Natural neural voice from any OpenAI-compatible `/audio/speech` API (default `gpt-4o-mini-tts`, voice `coral`, styled as a warm Indian examiner) | Best available browser voice plus a soft WAV chime |
 | `SESSION_SECRET` | Encrypts the session token that carries the hidden rubric | Uses the Vercel deployment URL, or a per-process random secret in Docker |
 | `OCR_LANGS` | Tesseract languages for photo uploads, e.g. `eng+hin+guj` | `eng` |
@@ -177,6 +177,7 @@ GitHub Actions runs all of this, then starts the app **with no keys** and runs `
 - **Accents.** The glossary is passed as a Whisper vocabulary prompt. Phonetic fuzzy matching maps *dedlok → deadlock* and *polimorfijam → polymorphism*. Devanagari and Gujarati script is transliterated, so `ડેડલોક` matches too.
 - **Code-switching.** Per-utterance language detection (script plus romanized markers) means mid-sentence switching never fails.
 - **Hesitation.** There is a 4 s thinking pause for short answers and 2.5 s end-of-turn once fluent. After 8 s of silence the examiner nudges. Saying "skip" moves on.
+- **Unheard answers.** The app waits for the recognizer's final words before submitting. Empty answers are handled in the browser without a request, audio is uploaded only when a server STT key exists, and after 2 unheard attempts auto-listen pauses until the student taps the mic (request loop guard).
 - **Broken input.** Empty audio, scanned PDFs, failed OCR, expired sessions and API failures show a friendly banner with **Retry** and **Start over**, never a blank screen.
 - **Missing keys.** The app starts and works fully. The status panel shows `key not set`.
 - **Prompt safety.** All text is sanitized before entering prompts: control chars, markdown, `System:` and `[INST]` delimiters, `<script>` and "ignore previous instructions" are stripped. LLM output is schema-validated and sanitized again.
@@ -205,6 +206,7 @@ scripts/api-smoke.mjs  live API smoke test
 - The offline grader is keyword/rubric based. It recognises concepts but cannot judge reasoning the way an LLM can.
 - Scanned PDFs have no text layer. Upload a photo of the page instead, which goes through OCR.
 - Marathi and Hindi share Devanagari, so script-only detection labels Marathi as `hi`. Romanized markers still separate them.
+- **Voice languages:** the examiner's voice speaks native script (ગુજરાતી / हिंदी / मराठी with English technical terms) while the screen shows romanized text. Sarvam Bulbul v3 voices Gujarati, Hindi, Marathi and Indian English natively. Without a key, the browser uses a native voice if the device has one (Edge has natural Gujarati, Hindi and Marathi voices; Chrome has Hindi, which also reads Marathi) and otherwise falls back to romanized text with an Indian-English voice. Tamil is spoken romanized for now.
 - Without a TTS key, voice quality depends on the browser. VidyaVaani waits for voices to load, then picks the most natural one (Edge "Online (Natural)" voices, Google voices, Indian English first) and speaks phrase by phrase. Microsoft Edge gives the best free voices. For a truly human voice, set `SARVAM_API_KEY` or `TTS_API_KEY`.
 - OCR downloads Tesseract language data on first use, which needs internet.
 

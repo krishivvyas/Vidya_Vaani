@@ -8,7 +8,7 @@ import { concatWavs } from "@/utils/wavConcat";
 import { chimeSamples, encodeWav } from "@/utils/wav";
 import { type FetchLike, ProviderError, requestJson, requestWithRetry } from "../http";
 
-const SARVAM_MAX_CHARS = 450;
+const SARVAM_MAX_CHARS = 2000;
 
 /** Split long feedback at sentence boundaries to respect per-request TTS limits. */
 export function splitForTts(text: string, max = SARVAM_MAX_CHARS): string[] {
@@ -27,7 +27,15 @@ export function splitForTts(text: string, max = SARVAM_MAX_CHARS): string[] {
   return parts;
 }
 
-export function createSarvamTts(apiKey: string, fetchImpl?: FetchLike): TtsProvider {
+export interface SarvamVoice {
+  model: string;
+  speaker: string;
+}
+
+const DEFAULT_SARVAM_VOICE: SarvamVoice = { model: DEFAULT_MODELS.sarvamTts, speaker: DEFAULT_MODELS.sarvamSpeaker };
+
+/** Sarvam Bulbul (docs.sarvam.ai, checked Nov 2026): `text` + `language_code`, WAV in `audios[]`. */
+export function createSarvamTts(apiKey: string, fetchImpl?: FetchLike, voice: SarvamVoice = DEFAULT_SARVAM_VOICE): TtsProvider {
   async function one(text: string, language: LanguageMode): Promise<Uint8Array> {
     const body = await requestJson<{ audios?: string[] }>(
       PROVIDER_ENDPOINTS.sarvamTts,
@@ -36,10 +44,11 @@ export function createSarvamTts(apiKey: string, fetchImpl?: FetchLike): TtsProvi
         headers: { "api-subscription-key": apiKey, "Content-Type": "application/json" },
         body: JSON.stringify({
           text,
-          target_language_code: LANGUAGES[language].bcp47,
-          speaker: DEFAULT_MODELS.sarvamSpeaker,
-          model: DEFAULT_MODELS.sarvamTts,
+          language_code: LANGUAGES[language].bcp47,
+          speaker: voice.speaker,
+          model: voice.model,
           speech_sample_rate: AUDIO.sampleRate,
+          output_audio_codec: "wav",
         }),
       },
       { timeoutMs: TIMEOUTS.ttsMs, fetchImpl },

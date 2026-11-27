@@ -24,7 +24,7 @@ Technical Vocabulary, Clarity) and a "Practice Weak Topic" loop.
 ## 3. What it depends on, and the fallback plan
 | Layer | Primary | Fallback if costly or down |
 |---|---|---|
-| STT | Whisper-compatible API (Groq) with glossary prompt; Sarvam Saarika | Browser speech recognition (free); self-hosted Whisper |
+| STT | Whisper-compatible API (Groq) with glossary prompt; Sarvam Saaras | Browser speech recognition (free); self-hosted Whisper |
 | LLM | Any OpenAI-compatible model (Groq Llama 3.1 8B free tier, OpenAI, Gemini, Ollama) | Deterministic rubric grader and template questions |
 | TTS | Sarvam Bulbul Indic voices | Browser speech synthesis and a WAV earcon |
 | Docs | unpdf, tesseract.js (local, open source) | none needed |

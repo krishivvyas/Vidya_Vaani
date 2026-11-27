@@ -1,4 +1,4 @@
-export type LanguageMode = "gu-en" | "hi-en" | "mr-en" | "ta-en";
+export type LanguageMode = "en" | "gu-en" | "hi-en" | "mr-en" | "ta-en";
 
 export interface LanguageInfo {
   mode: LanguageMode;

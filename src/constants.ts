@@ -74,9 +74,9 @@ export const STORAGE_KEYS = {
 export const DEFAULT_MODELS = {
   llm: "llama-3.1-8b-instant",
   stt: "whisper-large-v3-turbo",
-  sarvamStt: "saarika:v2.5",
-  sarvamTts: "bulbul:v2",
-  sarvamSpeaker: "anushka",
+  sarvamStt: "saaras:v4",
+  sarvamTts: "bulbul:v3",
+  sarvamSpeaker: "ritu",
   tts: "gpt-4o-mini-tts",
   ttsVoice: "coral",
 } as const;

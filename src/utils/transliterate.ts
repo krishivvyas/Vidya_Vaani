@@ -43,6 +43,18 @@ function transliterateChar(ch: string, next: string, afterNext: string): { out: 
   return { out: VOWELS[ch] ?? MATRAS[ch] ?? (ch === VIRAMA || ch === NUKTA ? "" : ch), inherentA: false };
 }
 
+/**
+ * Gujarati -> Devanagari (parallel Unicode blocks). Lets a Hindi voice read Gujarati with Indian
+ * pronunciation on devices that have no Gujarati voice (e.g. desktop Chrome).
+ */
+export function gujaratiToDevanagariText(text: string): string {
+  return Array.from(text, gujaratiToDevanagari).join("");
+}
+
+export function hasGujaratiScript(text: string): boolean {
+  return /[઀-૿]/.test(text);
+}
+
 export function hasIndicScript(text: string): boolean {
   return /[\u0900-\u097F\u0A80-\u0AFF]/.test(text);
 }

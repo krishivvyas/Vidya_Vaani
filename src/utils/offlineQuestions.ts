@@ -1,9 +1,10 @@
 /** Template-based question + rubric generation used when no LLM key is configured. */
-import { PHRASES, fillTemplate } from "@/data/phrases";
+import { fillTemplate } from "@/data/phrases";
 import { STOPWORDS } from "@/data/lexicon";
 import type { LanguageMode } from "@/types/language";
 import type { GeneratedQuestion } from "@/types/providers";
 import { definingSentence } from "./chunks";
+import { phrasesFor } from "./feedback";
 
 function keywordsFrom(sentence: string, term: string, max = 4): string[] {
   const termWords = new Set(term.toLowerCase().split(" "));
@@ -45,7 +46,8 @@ export function generateOfflineQuestions(
   const terms = specific.filter((t) => definingSentence(text, t)).slice(0, count);
   return terms.map((term) => ({
     topic: term,
-    text: fillTemplate(PHRASES[language].question, { term, topic }),
+    text: fillTemplate(phrasesFor(language).question, { term, topic }),
+    speech: fillTemplate(phrasesFor(language, "speech").question, { term, topic }),
     rubric: buildRubric(text, term),
   }));
 }

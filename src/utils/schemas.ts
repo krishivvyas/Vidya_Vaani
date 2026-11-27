@@ -28,6 +28,8 @@ export const llmGradeSchema = z.object({
   missing: z.array(z.string()).default([]),
   feedback_speech: z.string().min(1),
   follow_up_question: z.string().default(""),
+  feedback_native: z.string().default(""),
+  follow_up_native: z.string().default(""),
 });
 
 export const llmQuestionsSchema = z.object({
@@ -47,6 +49,7 @@ const audioSchema = z.object({
   mime: z.literal("audio/wav"),
   speakWithBrowser: z.boolean(),
   text: z.string(),
+  displayText: z.string(),
 });
 
 export const turnResponseSchema = z.object({

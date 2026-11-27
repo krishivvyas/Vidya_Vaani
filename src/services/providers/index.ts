@@ -23,7 +23,7 @@ export function buildRuntime(config: AppConfig): Runtime {
     (p) => p.available,
   );
   const tts = [
-    createSarvamTts(config.sarvamApiKey),
+    createSarvamTts(config.sarvamApiKey, undefined, { model: config.sarvamTtsModel, speaker: config.sarvamSpeaker }),
     createOpenAiTts({ apiKey: config.ttsApiKey, baseUrl: config.ttsBaseUrl, model: config.ttsModel, voice: config.ttsVoice }),
     createOfflineTts(),
   ].filter((p) => p.available);

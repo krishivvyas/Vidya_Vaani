@@ -27,6 +27,8 @@ export function offlineGrade(input: GradeInput): GradeResult {
     missing,
     feedback: composeFeedback(input.language, accuracy, covered, missing, hint),
     followUp: firstMissing ? followUpQuestion(input.language, firstMissing) : "",
+    feedbackSpeech: composeFeedback(input.language, accuracy, covered, missing, hint, "speech"),
+    followUpSpeech: firstMissing ? followUpQuestion(input.language, firstMissing, "speech") : "",
     provider: "offline",
   };
 }

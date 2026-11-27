@@ -7,7 +7,17 @@ import { sanitizeForPrompt, sanitizeLine } from "@/utils/sanitize";
 
 function styleLine(language: LanguageMode): string {
   const info = LANGUAGES[language];
+  if (language === "en") return `Speak like a warm Indian external examiner in simple, clear Indian English, e.g. "${info.example}". Keep it under 60 words.`;
   return `Speak like a warm Indian external examiner in romanized code-mixed ${info.label} (native language in Latin letters, English technical terms kept in English), e.g. "${info.example}". Keep it under 60 words.`;
+}
+
+const SCRIPTS: Partial<Record<LanguageMode, string>> = { "gu-en": "Gujarati", "hi-en": "Devanagari (Hindi)", "mr-en": "Devanagari (Marathi)" };
+
+/** Native-script copies are what the voice speaks; natural Indic voices need native script. */
+function nativeLine(language: LanguageMode): string {
+  const script = SCRIPTS[language];
+  if (!script) return 'feedback_native and follow_up_native: copy feedback_speech and follow_up_question unchanged.';
+  return `feedback_native and follow_up_native: the same sentences written in ${script} script, keeping English technical terms in English (Latin) letters.`;
 }
 
 export function gradeMessages(input: GradeInput): { role: "system" | "user"; content: string }[] {
@@ -28,7 +38,8 @@ export function gradeMessages(input: GradeInput): { role: "system" | "user"; con
     styleLine(input.language),
     "feedback_speech: confirm what is correct, then explain each missing point simply. Do not ask a question in it.",
     "follow_up_question: one short probing question on the most important missing concept, or empty string if nothing is missing.",
-    'Reply with JSON only: {"scores":{"conceptual_accuracy":0-100,"technical_vocabulary":0-100,"clarity":0-100},"covered":[concept],"missing":[concept],"feedback_speech":"...","follow_up_question":"..."}',
+    nativeLine(input.language),
+    'Reply with JSON only: {"scores":{"conceptual_accuracy":0-100,"technical_vocabulary":0-100,"clarity":0-100},"covered":[concept],"missing":[concept],"feedback_speech":"...","follow_up_question":"...","feedback_native":"...","follow_up_native":"..."}',
   ].join("\n");
   return [
     { role: "system", content: system },

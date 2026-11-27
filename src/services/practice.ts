@@ -1,8 +1,8 @@
 /** "Practice Weak Topic": a fresh mini-viva on the weakest question and its missed points. */
 import { randomUUID } from "node:crypto";
-import { PHRASES, fillTemplate } from "@/data/phrases";
+import { fillTemplate } from "@/data/phrases";
 import type { IngestResponse, Session, TurnResult, VivaQuestion } from "@/types/viva";
-import { followUpQuestion } from "@/utils/feedback";
+import { both, followUpQuestion, phrasesFor } from "@/utils/feedback";
 import { overallScore } from "@/utils/scoring";
 import { AppError } from "./errors";
 import { type Runtime, getRuntime } from "./providers";
@@ -21,6 +21,7 @@ export function practiceQuestions(session: Session, weak: TurnResult): VivaQuest
     id: randomUUID(),
     topic: original.topic,
     text: followUpQuestion(session.language, point.concept),
+    speech: followUpQuestion(session.language, point.concept, "speech"),
     rubric: [point],
   }));
   return [{ ...original, id: randomUUID() }, ...focused];
@@ -44,6 +45,9 @@ export async function startPractice(sessionToken: string, runtime: Runtime = get
     results: [],
     createdAt: Date.now(),
   };
-  const intro = fillTemplate(PHRASES[session.language].practiceIntro, { topic: weak.topic, q: questions[0]?.text ?? "" });
+  const first = questions[0];
+  const intro = both((v) =>
+    fillTemplate(phrasesFor(session.language, v).practiceIntro, { topic: weak.topic, q: (v === "speech" ? first?.speech : undefined) ?? first?.text ?? "" }),
+  );
   return publicSession(session, runtime, [], intro);
 }

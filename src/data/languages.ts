@@ -1,6 +1,10 @@
 import type { LanguageInfo, LanguageMode } from "@/types/language";
 
 export const LANGUAGES: Record<LanguageMode, LanguageInfo> = {
+  en: {
+    mode: "en", label: "English", nativeLabel: "English", bcp47: "en-IN",
+    example: "What is a deadlock in an operating system?",
+  },
   "gu-en": {
     mode: "gu-en", label: "Gujarati + English", nativeLabel: "ગુજરાતી", bcp47: "gu-IN",
     example: "Operating system ma deadlock su che?",

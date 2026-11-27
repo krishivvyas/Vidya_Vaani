@@ -8,7 +8,7 @@ export function LanguagePicker({ value, onChange }: { value: LanguageMode; onCha
       <legend className="mb-2 font-medium">
         Language mode <span aria-hidden="true" className="text-red-600">*</span>
       </legend>
-      <div role="radiogroup" aria-required="true" aria-label="Language mode" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div role="radiogroup" aria-required="true" aria-label="Language mode" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {Object.values(LANGUAGES).map((lang) => (
           <label
             key={lang.mode}

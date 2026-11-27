@@ -65,14 +65,15 @@ describe("TTS providers and speech pipeline", () => {
   it("always returns WAV with 100 ms leading silence, falling back offline", async () => {
     const notices: string[] = [];
     const broken = { name: "sarvam", available: true, synthesize: async () => new Uint8Array(3) };
-    const audio = await synthesizeSpeech("Namaste", "gu-en", [broken], notices);
+    const audio = await synthesizeSpeech({ display: "Namaste", speech: "નમસ્તે" }, "gu-en", [broken], notices);
     const wav = base64ToBytes(audio.base64);
     expect(isValidWav(wav)).toBe(true);
     expect(leadingSilenceMs(wav)).toBe(100);
     expect(audio.speakWithBrowser).toBe(true);
     expect(notices[0]).toMatch(/sarvam/);
-    const offline = await synthesizeSpeech("x", "gu-en", [createOfflineTts()], []);
-    expect(offline.text).toBe("x");
+    const offline = await synthesizeSpeech({ display: "x", speech: "ક" }, "gu-en", [createOfflineTts()], []);
+    expect(offline.text).toBe("ક");
+    expect(offline.displayText).toBe("x");
   });
 });
 
@@ -136,5 +137,38 @@ describe("registry and config", () => {
     expect(getRuntime()).toBe(custom);
     setRuntime(null);
     expect(getRuntime()).not.toBe(custom);
+  });
+});
+
+describe("Sarvam request contract (docs.sarvam.ai, Nov 2026)", () => {
+  it("TTS sends text + language_code with bulbul:v3 and a valid speaker", async () => {
+    const audio = bytesToBase64(encodeWav(new Int16Array([5, 5]), 16000));
+    const fetchImpl = vi.fn().mockImplementation(async () => json({ audios: [audio] }));
+    await createSarvamTts("k", fetchImpl).synthesize("સરસ! deadlock બરાબર છે.", "gu-en");
+    const [url, init] = fetchImpl.mock.calls[0] ?? [];
+    const body = JSON.parse(String((init as RequestInit).body)) as Record<string, unknown>;
+    expect(url).toBe("https://api.sarvam.ai/text-to-speech");
+    expect((init as RequestInit).headers).toMatchObject({ "api-subscription-key": "k" });
+    expect(body).toMatchObject({ text: "સરસ! deadlock બરાબર છે.", language_code: "gu-IN", model: "bulbul:v3", speaker: "ritu", speech_sample_rate: 16000, output_audio_codec: "wav" });
+    expect(body).not.toHaveProperty("target_language_code");
+    await createSarvamTts("k", fetchImpl, { model: "bulbul:v4-flash", speaker: "shubh_enhi_ads" }).synthesize("x", "mr-en");
+    const second = JSON.parse(String((fetchImpl.mock.calls[1]?.[1] as RequestInit).body)) as Record<string, unknown>;
+    expect(second).toMatchObject({ language_code: "mr-IN", model: "bulbul:v4-flash", speaker: "shubh_enhi_ads" });
+  });
+  it("STT sends saaras:v4 in codemix mode with glossary keyterms", async () => {
+    const fetchImpl = vi.fn().mockImplementation(async () => json({ transcript: "deadlock", language_probability: 0.92 }));
+    await createSarvamStt("k", fetchImpl).transcribe(sttInput);
+    const form = fetchImpl.mock.calls[0]?.[1]?.body as FormData;
+    expect(form.get("model")).toBe("saaras:v4");
+    expect(form.get("mode")).toBe("codemix");
+    expect(form.get("language_code")).toBe("unknown");
+    expect(JSON.parse(String(form.get("keyterms")))).toEqual(["deadlock"]);
+    await createSarvamStt("k", fetchImpl).transcribe({ ...sttInput, vocabulary: [] });
+    expect((fetchImpl.mock.calls[1]?.[1]?.body as FormData).has("keyterms")).toBe(false);
+  });
+  it("env overrides the Sarvam voice", () => {
+    const cfg = loadConfig({ SARVAM_TTS_MODEL: "bulbul:v4-flash", SARVAM_TTS_SPEAKER: "priya" });
+    expect([cfg.sarvamTtsModel, cfg.sarvamSpeaker]).toEqual(["bulbul:v4-flash", "priya"]);
+    expect(loadConfig({}).sarvamSpeaker).toBe("ritu");
   });
 });
