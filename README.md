@@ -2,10 +2,10 @@
 
 > **Bolo, samjhao, score karo.** A voice-first viva (oral exam) coach for first-generation, regional-medium
 > engineering, polytechnic and ITI students in India. Students answer in **Gujarati, Hindi, Marathi or Tamil mixed
-> with English technical terms**, exactly the way they think, and an AI examiner listens, grades, explains and
-> probes like a real external examiner.
+> with English technical terms**, or in plain **English**, exactly the way they think, and an AI examiner listens,
+> grades, explains and probes like a real external examiner.
 
-![CI](https://github.com/krishivvyas/VidyaVaani/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/krishivvyas/Vidya_Vaani/actions/workflows/ci.yml/badge.svg)](https://github.com/krishivvyas/Vidya_Vaani/actions/workflows/ci.yml)
 
 **Works with zero API keys.** Clone it, run one command, and the full loop works: browser speech recognition for
 live captions, the browser's built-in voice, and a deterministic rubric grader. Add keys later to upgrade to Whisper/Sarvam
@@ -53,8 +53,8 @@ with 60–100 students cannot give each one personal oral practice.
 ### Option A: Docker (one command)
 
 ```bash
-git clone https://github.com/krishivvyas/VidyaVaani.git
-cd VidyaVaani
+git clone https://github.com/krishivvyas/Vidya_Vaani.git
+cd Vidya_Vaani
 docker compose up --build
 ```
 
