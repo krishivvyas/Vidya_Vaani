@@ -1,0 +1,70 @@
+/** Text-to-speech providers: Sarvam Bulbul (Indic voices) and an offline earcon + browser voice. */
+import { AUDIO, DEFAULT_MODELS, PROVIDER_ENDPOINTS, TIMEOUTS } from "@/constants";
+import { LANGUAGES } from "@/data/languages";
+import type { LanguageMode } from "@/types/language";
+import type { TtsProvider } from "@/types/providers";
+import { base64ToBytes } from "@/utils/base64";
+import { concatWavs } from "@/utils/wavConcat";
+import { chimeSamples, encodeWav } from "@/utils/wav";
+import { type FetchLike, ProviderError, requestJson } from "../http";
+
+const SARVAM_MAX_CHARS = 450;
+
+/** Split long feedback at sentence boundaries to respect per-request TTS limits. */
+export function splitForTts(text: string, max = SARVAM_MAX_CHARS): string[] {
+  const sentences = text.split(/(?<=[.!?।])\s+/).filter((s) => s.trim());
+  const parts: string[] = [];
+  let current = "";
+  for (const sentence of sentences) {
+    const piece = sentence.length > max ? sentence.slice(0, max) : sentence;
+    if (current && current.length + piece.length + 1 > max) {
+      parts.push(current.trim());
+      current = "";
+    }
+    current += `${piece} `;
+  }
+  if (current.trim()) parts.push(current.trim());
+  return parts;
+}
+
+export function createSarvamTts(apiKey: string, fetchImpl?: FetchLike): TtsProvider {
+  async function one(text: string, language: LanguageMode): Promise<Uint8Array> {
+    const body = await requestJson<{ audios?: string[] }>(
+      PROVIDER_ENDPOINTS.sarvamTts,
+      {
+        method: "POST",
+        headers: { "api-subscription-key": apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text,
+          target_language_code: LANGUAGES[language].bcp47,
+          speaker: DEFAULT_MODELS.sarvamSpeaker,
+          model: DEFAULT_MODELS.sarvamTts,
+          speech_sample_rate: AUDIO.sampleRate,
+        }),
+      },
+      { timeoutMs: TIMEOUTS.ttsMs, fetchImpl },
+    );
+    const audio = body.audios?.[0];
+    if (!audio) throw new ProviderError("Sarvam TTS returned no audio");
+    return base64ToBytes(audio);
+  }
+  return {
+    name: "sarvam",
+    available: apiKey.length > 0,
+    async synthesize(text, language) {
+      const parts = await Promise.all(splitForTts(text).map((p) => one(p, language)));
+      return concatWavs(parts);
+    },
+  };
+}
+
+/** Always-available fallback: a short chime; the browser then speaks the text itself. */
+export function createOfflineTts(): TtsProvider {
+  return {
+    name: "offline",
+    available: true,
+    async synthesize() {
+      return encodeWav(chimeSamples(AUDIO.sampleRate), AUDIO.sampleRate);
+    },
+  };
+}
