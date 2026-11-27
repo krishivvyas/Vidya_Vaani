@@ -8,7 +8,6 @@ import { StudioScreen } from "./StudioScreen";
 
 export function VivaApp() {
   const { state, controller } = useVivaController();
-  if (!controller) return <LoadingCard label="Starting studio..." />;
   return (
     <div className="flex flex-col gap-4">
       {state.error ? <ErrorBanner message={state.error} onRetry={() => controller.retry()} onReset={() => controller.restart()} /> : null}

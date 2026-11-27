@@ -7,12 +7,12 @@ import { mergeScores, needsFollowUp, shouldRetry } from "@/utils/scoring";
 import { AppError } from "./errors";
 import { type Runtime, getRuntime } from "./providers";
 import { buildScorecard } from "./scorecard";
-import { getSession } from "./sessionStore";
+import { openSession, sealSession } from "./sessionToken";
 import { synthesizeSpeech } from "./speech";
 import { type HearInput, activeQuestion, grade, hear, isSkipUtterance } from "./turnSteps";
 
 export interface TurnRequest extends HearInput {
-  sessionId: string;
+  sessionToken: string;
   command: "answer" | "skip";
 }
 
@@ -30,6 +30,7 @@ async function finish(session: Session, draft: Draft, runtime: Runtime, notices:
   const scorecard = complete ? buildScorecard(session) : null;
   const speech = scorecard ? `${draft.speech} ${scorecard.summary_speech}` : draft.speech;
   return {
+    session_token: sealSession(session),
     status: complete ? "complete" : draft.status,
     transcript: draft.transcript,
     feedback_speech: speech,
@@ -87,7 +88,7 @@ function applyGrade(session: Session, transcript: string, result: GradeResult): 
 }
 
 export async function handleTurn(request: TurnRequest, runtime: Runtime = getRuntime()): Promise<TurnResponse> {
-  const session = getSession(request.sessionId);
+  const session = openSession(request.sessionToken);
   if (!session) throw new AppError("session_expired");
   const notices: string[] = [];
   if (session.index >= session.questions.length) {

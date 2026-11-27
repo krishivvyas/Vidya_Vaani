@@ -6,6 +6,7 @@ import { normalizeConfidence } from "@/utils/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export async function POST(request: Request) {
   try {
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
     const body = parsed.data;
     return ok(
       await handleTurn({
-        sessionId: body.sessionId,
+        sessionToken: body.sessionToken,
         audioBase64: body.audioBase64,
         clientTranscript: body.clientTranscript,
         clientConfidence: normalizeConfidence(body.clientConfidence),

@@ -58,6 +58,7 @@ export interface Scorecard {
 export type TurnStatus = "graded" | "follow_up" | "retry" | "skipped" | "complete";
 
 export interface TurnResponse {
+  session_token: string;
   status: TurnStatus;
   transcript: string;
   feedback_speech: string;
@@ -80,6 +81,7 @@ export interface AudioPayload {
 
 export interface IngestResponse {
   sessionId: string;
+  sessionToken: string;
   title: string;
   language: LanguageMode;
   glossary: string[];

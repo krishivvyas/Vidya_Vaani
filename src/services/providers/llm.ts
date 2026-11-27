@@ -11,8 +11,16 @@ interface ChatResponse {
   choices?: { message?: { content?: string } }[];
 }
 
-export function createOpenAiLlm(apiKey: string, baseUrl: string, model: string, fetchImpl?: FetchLike): LlmProvider {
-  async function chat(messages: { role: string; content: string }[]): Promise<unknown> {
+interface ChatConfig {
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+  fetchImpl?: FetchLike;
+}
+
+async function chat(cfg: ChatConfig, messages: { role: string; content: string }[]): Promise<unknown> {
+  const { apiKey, baseUrl, model, fetchImpl } = cfg;
+  {
     const body = await requestJson<ChatResponse>(
       `${baseUrl}/chat/completions`,
       {
@@ -26,12 +34,15 @@ export function createOpenAiLlm(apiKey: string, baseUrl: string, model: string, 
     if (parsed === null) throw new ProviderError("LLM returned no JSON object");
     return parsed;
   }
+}
 
+export function createOpenAiLlm(apiKey: string, baseUrl: string, model: string, fetchImpl?: FetchLike): LlmProvider {
+  const cfg: ChatConfig = { apiKey, baseUrl, model, fetchImpl };
   return {
     name: "openai-compatible",
     available: apiKey.length > 0,
     async grade(input: GradeInput): Promise<GradeResult> {
-      const result = llmGradeSchema.safeParse(await chat(gradeMessages(input)));
+      const result = llmGradeSchema.safeParse(await chat(cfg, gradeMessages(input)));
       if (!result.success) throw new ProviderError("LLM grade did not match schema");
       const g = result.data;
       return {
@@ -44,7 +55,7 @@ export function createOpenAiLlm(apiKey: string, baseUrl: string, model: string, 
       };
     },
     async generateQuestions({ text, glossary, language }): Promise<GeneratedQuestion[]> {
-      const result = llmQuestionsSchema.safeParse(await chat(questionMessages(text, glossary, language)));
+      const result = llmQuestionsSchema.safeParse(await chat(cfg, questionMessages(text, glossary, language)));
       if (!result.success) throw new ProviderError("LLM questions did not match schema");
       return result.data.questions.slice(0, 3).map((q) => ({
         topic: sanitizeLine(q.topic, 60),

@@ -36,7 +36,3 @@ export function normalizeScores(raw: Partial<Record<keyof Scores, unknown>>): Sc
     clarity: clampScore(raw.clarity),
   };
 }
-
-export function isSessionId(value: unknown): value is string {
-  return typeof value === "string" && /^[a-f0-9-]{16,64}$/i.test(value);
-}

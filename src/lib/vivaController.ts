@@ -77,7 +77,7 @@ export class VivaController {
 
   private async enterStudio(res: IngestResponse): Promise<void> {
     this.set({
-      phase: "studio", sessionId: res.sessionId, title: res.title, glossary: res.glossary, language: res.language,
+      phase: "studio", sessionToken: res.sessionToken, title: res.title, glossary: res.glossary, language: res.language,
       question: res.questions[0]?.text ?? "", questionNumber: 1, total: res.questions.length, transcript: "",
       feedback: res.intro_speech, scores: null, scorecard: null, missing: [], lastStatus: null, notices: res.notices,
     });
@@ -123,12 +123,13 @@ export class VivaController {
     const wav = wasListening ? this.engine.stopCapture() : new Uint8Array(0);
     const captions = wasListening ? this.captioner.stop() : { finalText: "", confidence: null };
     this.set({ mode: "thinking", transcript: captions.finalText });
-    const body = { sessionId: this.state.sessionId ?? "", audioBase64: wav.length ? bytesToBase64(wav) : "", clientTranscript: captions.finalText, clientConfidence: captions.confidence, command };
+    const body = { sessionToken: this.state.sessionToken ?? "", audioBase64: wav.length ? bytesToBase64(wav) : "", clientTranscript: captions.finalText, clientConfidence: captions.confidence, command };
     return this.guard(async () => this.applyTurn(await vivaApi.turn(body)));
   }
 
   private async applyTurn(res: TurnResponse): Promise<void> {
     this.set({
+      sessionToken: res.session_token,
       transcript: res.transcript || this.state.transcript, feedback: res.feedback_speech, missing: res.missing_concepts,
       scores: res.scores ?? this.state.scores, lastStatus: res.status, question: res.next_question ?? this.state.question,
       questionNumber: res.question_number, total: res.total_questions, notices: res.notices,
@@ -154,7 +155,7 @@ export class VivaController {
   }
 
   practiceWeak(): Promise<void> {
-    const id = this.state.sessionId;
+    const id = this.state.sessionToken;
     return this.guard(async () => {
       if (!id) throw new Error("Session missing. Please restart.");
       this.set({ phase: "loading" });

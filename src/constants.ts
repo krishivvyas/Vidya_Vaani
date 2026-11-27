@@ -30,7 +30,7 @@ export const VAD = {
   thinkingPauseMs: 4000,
   shortAnswerSpeechMs: 3000,
   nudgeSilenceMs: 8000,
-  maxRecordingMs: 90000,
+  maxRecordingMs: 60000,
 } as const;
 
 export const SCORING = {
@@ -56,10 +56,11 @@ export const TIMEOUTS = {
 export const LIMITS = {
   maxUploadBytes: 8 * 1024 * 1024,
   maxChapterChars: 60000,
+  maxSessionContextChars: 24000,
+  maxTokenChars: 400000,
   maxPromptChars: 6000,
   maxTranscriptChars: 2000,
   maxGlossaryTerms: 25,
-  maxSessions: 500,
   sessionTtlMs: 2 * 60 * 60 * 1000,
   contextChunkChars: 700,
   contextChunks: 3,

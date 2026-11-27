@@ -1,6 +1,5 @@
 /** Sanitizers for any text that is sent into an AI prompt or echoed back to the UI. */
 
-// eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
 const SCRIPT_BLOCKS = /<\s*(script|style|iframe|object|embed)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi;
 const HTML_TAGS = /<\/?[a-z][^>]*>/gi;

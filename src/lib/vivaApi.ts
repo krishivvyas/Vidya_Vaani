@@ -36,8 +36,8 @@ export const vivaApi = {
     form.append("language", language);
     return call<IngestResponse>(API_ROUTES.ingest, { method: "POST", body: form });
   },
-  turn: (body: { sessionId: string; audioBase64: string; clientTranscript: string; clientConfidence: number | null; command?: "answer" | "skip" }) =>
+  turn: (body: { sessionToken: string; audioBase64: string; clientTranscript: string; clientConfidence: number | null; command?: "answer" | "skip" }) =>
     call<TurnResponse>(API_ROUTES.turn, json(body)),
-  practice: (sessionId: string) => call<IngestResponse>(API_ROUTES.practice, json({ sessionId })),
+  practice: (sessionToken: string) => call<IngestResponse>(API_ROUTES.practice, json({ sessionToken })),
   tts: (text: string, language: LanguageMode) => call<{ audio: AudioPayload }>(API_ROUTES.tts, json({ text, language })),
 };

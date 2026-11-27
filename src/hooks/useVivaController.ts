@@ -1,25 +1,20 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { VivaController } from "@/lib/vivaController";
 import { type ViewState, initialViewState } from "@/lib/viewState";
 
 /** React binding for the framework-free VivaController. */
-export function useVivaController(): { state: ViewState; controller: VivaController | null } {
+export function useVivaController(): { state: ViewState; controller: VivaController } {
   const [state, setState] = useState<ViewState>(initialViewState);
-  const [controller, setController] = useState<VivaController | null>(null);
-  const ref = useRef<VivaController | null>(null);
+  const [controller] = useState(() => new VivaController(setState));
 
   useEffect(() => {
-    const instance = new VivaController(setState);
-    ref.current = instance;
-    instance.init();
-    setController(instance);
+    controller.init();
     return () => {
-      instance.restart();
-      instance.engine.dispose();
-      ref.current = null;
+      controller.restart();
+      controller.engine.dispose();
     };
-  }, []);
+  }, [controller]);
 
   return { state, controller };
 }

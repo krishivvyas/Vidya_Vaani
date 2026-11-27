@@ -9,7 +9,7 @@ export interface ViewState {
   phase: Phase;
   mode: Mode;
   language: LanguageMode;
-  sessionId: string | null;
+  sessionToken: string | null;
   title: string;
   glossary: string[];
   question: string;
@@ -33,7 +33,7 @@ export const initialViewState: ViewState = {
   phase: "setup",
   mode: "idle",
   language: "gu-en",
-  sessionId: null,
+  sessionToken: null,
   title: "",
   glossary: [],
   question: "",

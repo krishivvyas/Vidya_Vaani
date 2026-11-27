@@ -7,7 +7,7 @@ import { overallScore } from "@/utils/scoring";
 import { AppError } from "./errors";
 import { type Runtime, getRuntime } from "./providers";
 import { publicSession } from "./ingest";
-import { getSession, saveSession } from "./sessionStore";
+import { openSession } from "./sessionToken";
 
 function weakestResult(results: readonly TurnResult[]): TurnResult | null {
   return results.reduce<TurnResult | null>((weak, r) => (!weak || overallScore(r.scores) < overallScore(weak.scores) ? r : weak), null);
@@ -26,8 +26,8 @@ export function practiceQuestions(session: Session, weak: TurnResult): VivaQuest
   return [{ ...original, id: randomUUID() }, ...focused];
 }
 
-export async function startPractice(sessionId: string, runtime: Runtime = getRuntime()): Promise<IngestResponse> {
-  const previous = getSession(sessionId);
+export async function startPractice(sessionToken: string, runtime: Runtime = getRuntime()): Promise<IngestResponse> {
+  const previous = openSession(sessionToken);
   if (!previous) throw new AppError("session_expired");
   const weak = weakestResult(previous.results);
   if (!weak) throw new AppError("bad_request", "Finish at least one question first.");
@@ -44,7 +44,6 @@ export async function startPractice(sessionId: string, runtime: Runtime = getRun
     results: [],
     createdAt: Date.now(),
   };
-  saveSession(session);
   const intro = fillTemplate(PHRASES[session.language].practiceIntro, { topic: weak.topic, q: questions[0]?.text ?? "" });
   return publicSession(session, runtime, [], intro);
 }

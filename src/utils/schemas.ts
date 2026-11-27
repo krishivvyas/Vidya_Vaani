@@ -11,7 +11,7 @@ export const scoresSchema = z.object({
 });
 
 export const turnRequestSchema = z.object({
-  sessionId: z.string().regex(/^[a-f0-9-]{16,64}$/i),
+  sessionToken: z.string().min(29).max(LIMITS.maxTokenChars),
   audioBase64: z.string().max(8_000_000).optional().default(""),
   clientTranscript: z.string().max(LIMITS.maxTranscriptChars).optional().default(""),
   clientConfidence: z.number().nullable().optional().default(null),
@@ -50,6 +50,7 @@ const audioSchema = z.object({
 });
 
 export const turnResponseSchema = z.object({
+  session_token: z.string().min(29),
   status: z.enum(["graded", "follow_up", "retry", "skipped", "complete"]),
   transcript: z.string(),
   feedback_speech: z.string().min(1),

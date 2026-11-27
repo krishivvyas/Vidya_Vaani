@@ -6,7 +6,8 @@ export type OcrEngine = (image: Uint8Array, langs: string) => Promise<string>;
 
 export const tesseractEngine: OcrEngine = async (image, langs) => {
   const { createWorker } = await import("tesseract.js");
-  const worker = await createWorker(langs);
+  const { tmpdir } = await import("node:os");
+  const worker = await createWorker(langs, 1, { cachePath: tmpdir() });
   try {
     const result = await worker.recognize(Buffer.from(image));
     return result.data.text;

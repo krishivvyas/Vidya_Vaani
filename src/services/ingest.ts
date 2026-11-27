@@ -1,6 +1,6 @@
 /** Chapter -> glossary -> 3 viva questions with hidden rubrics -> stored session. */
 import { randomUUID } from "node:crypto";
-import { SCORING } from "@/constants";
+import { LIMITS, SCORING } from "@/constants";
 import type { SampleChapter } from "@/data/samples/types";
 import type { LanguageMode } from "@/types/language";
 import type { GeneratedQuestion } from "@/types/providers";
@@ -13,7 +13,7 @@ import { sanitizeForPrompt, sanitizeLine } from "@/utils/sanitize";
 import { runChain } from "./chain";
 import { AppError } from "./errors";
 import type { Runtime } from "./providers";
-import { saveSession } from "./sessionStore";
+import { sealSession } from "./sessionToken";
 import { synthesizeSpeech } from "./speech";
 
 export interface ChapterInput {
@@ -47,7 +47,7 @@ export function createSession(input: ChapterInput, glossary: string[], questions
     language: input.language,
     title: input.title,
     glossary,
-    chunks: splitIntoChunks(input.text),
+    chunks: splitIntoChunks(input.text.slice(0, LIMITS.maxSessionContextChars)),
     questions,
     index: 0,
     followUpAsked: false,
@@ -61,6 +61,7 @@ export async function publicSession(session: Session, runtime: Runtime, notices:
   const audio = await synthesizeSpeech(intro, session.language, runtime.tts, notices);
   const response: IngestResponse = {
     sessionId: session.id,
+    sessionToken: sealSession(session),
     title: session.title,
     language: session.language,
     glossary: session.glossary,
@@ -81,7 +82,6 @@ export async function ingestChapter(input: ChapterInput, runtime: Runtime): Prom
   const questions = toQuestions(await generateQuestions(safeInput, glossary, runtime, notices));
   if (questions.length === 0) throw new AppError("empty_text");
   const session = createSession(safeInput, glossary, questions);
-  saveSession(session);
   const first = questions[0]?.text ?? "";
   return publicSession(session, runtime, notices, introSpeech(input.language, questions.length, first));
 }
