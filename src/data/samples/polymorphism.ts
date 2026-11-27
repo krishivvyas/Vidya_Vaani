@@ -25,8 +25,8 @@ Polymorphism depends on inheritance and works together with encapsulation and ab
         "mr-en": "OOP मध्ये polymorphism म्हणजे काय, आणि ते का useful आहे?",
       },
       rubric: [
-        { concept: "many forms", keywords: ["many forms", "different forms"] },
-        { concept: "one interface or method name for different types", keywords: ["same name", "one interface", "same method"] },
+        { concept: "many forms", keywords: ["many forms", "different forms", "more than one form"] },
+        { concept: "one interface or method name for different types", keywords: ["same name", "one interface", "same method", "different types", "different arguments"] },
         { concept: "flexibility and reusability", keywords: ["reusability", "reuse", "flexible", "flexibility"] },
       ],
     },

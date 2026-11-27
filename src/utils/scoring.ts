@@ -1,6 +1,7 @@
 /** Pure scoring and threshold math. No I/O, no UI: fully unit-testable. */
 import { SCORING } from "@/constants";
 import type { RubricPoint, Scorecard, Scores, TurnResult } from "@/types/viva";
+import { glossText } from "./gloss";
 import { fuzzyContains, normalizeText } from "./phonetic";
 import { clampScore } from "./validate";
 
@@ -14,10 +15,12 @@ export function pointCovered(text: string, point: RubricPoint): boolean {
   return [point.concept, ...point.keywords].some((k) => fuzzyContains(text, k));
 }
 
+/** Mother-tongue answers are glossed to English concept words before rubric matching. */
 export function coveredPoints(text: string, rubric: readonly RubricPoint[]): { covered: string[]; missing: string[] } {
+  const glossed = glossText(text);
   const covered: string[] = [];
   const missing: string[] = [];
-  for (const point of rubric) (pointCovered(text, point) ? covered : missing).push(point.concept);
+  for (const point of rubric) (pointCovered(glossed, point) ? covered : missing).push(point.concept);
   return { covered, missing };
 }
 

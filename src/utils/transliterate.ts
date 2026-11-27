@@ -32,12 +32,15 @@ function gujaratiToDevanagari(ch: string): string {
   return ch;
 }
 
-/** Inherent "a" is kept unless a mark follows or schwa deletion applies (C a C+matra). */
-function transliterateChar(ch: string, next: string, afterNext: string): { out: string; inherentA: boolean } {
+/**
+ * Inherent "a" is kept unless a mark follows or schwa deletion applies (C a C+matra).
+ * Schwa is never deleted in a word's first syllable: वधारे -> "vadhare", not "vdhare".
+ */
+function transliterateChar(ch: string, next: string, afterNext: string, wordInitial: boolean): { out: string; inherentA: boolean } {
   const consonant = CONSONANTS[ch];
   if (consonant !== undefined) {
     const nextIsMark = next === VIRAMA || next in MATRAS || next === NUKTA;
-    const schwaDeleted = next in CONSONANTS && afterNext in MATRAS;
+    const schwaDeleted = !wordInitial && next in CONSONANTS && afterNext in MATRAS;
     return { out: consonant, inherentA: !nextIsMark && !schwaDeleted };
   }
   return { out: VOWELS[ch] ?? MATRAS[ch] ?? (ch === VIRAMA || ch === NUKTA ? "" : ch), inherentA: false };
@@ -52,7 +55,7 @@ export function gujaratiToDevanagariText(text: string): string {
 }
 
 export function hasGujaratiScript(text: string): boolean {
-  return /[઀-૿]/.test(text);
+  return /[\u0A80-\u0AFF]/.test(text);
 }
 
 export function hasIndicScript(text: string): boolean {
@@ -62,13 +65,17 @@ export function hasIndicScript(text: string): boolean {
 export function transliterateToLatin(text: string): string {
   if (!hasIndicScript(text)) return text;
   const chars = Array.from(text, gujaratiToDevanagari);
+  const isIndic = (c: string) => /[\u0900-\u097F]/.test(c);
   let out = "";
+  let vowelInWord = false;
   for (let i = 0; i < chars.length; i += 1) {
     const ch = chars[i] ?? "";
     const next = chars[i + 1] ?? "";
-    const { out: piece, inherentA } = transliterateChar(ch, next, chars[i + 2] ?? "");
-    const atWordEnd = !/[\u0900-\u097F]/.test(next);
-    out += piece + (inherentA && !atWordEnd ? "a" : "");
+    if (!isIndic(ch)) vowelInWord = false;
+    const { out: piece, inherentA } = transliterateChar(ch, next, chars[i + 2] ?? "", !vowelInWord);
+    const addA = inherentA && isIndic(next);
+    if (addA || ch in VOWELS || ch in MATRAS) vowelInWord = true;
+    out += piece + (addA ? "a" : "");
   }
   return out;
 }

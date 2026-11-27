@@ -3,6 +3,9 @@ import { SCORING } from "@/constants";
 import { transliterateToLatin } from "./transliterate";
 
 const PHONETIC_RULES: [RegExp, string][] = [
+  // Indian pronunciation of "-ism": "polimarfijham" / "polymorfizam" -> "...ism"
+  [/(?:i|e|a)?(?:z|j|s)h?a?m$/, "ism"],
+  [/jh/g, "j"],
   [/ph/g, "f"],
   [/[wv]/g, "v"],
   [/z/g, "j"],
@@ -68,7 +71,20 @@ export function fuzzyContains(text: string, term: string, threshold: number = SC
     const windowKey = phoneticKey(words.slice(i, i + size).join(""));
     if (windowKey.length >= 2 && similarity(windowKey, target) >= threshold) return true;
   }
-  return false;
+  return size > 1 && allWordsPresent(words, needle.split(" "), threshold);
+}
+
+const FILLER_WORDS = new Set(["a", "an", "the", "of", "or", "and", "for", "to", "in", "is"]);
+
+/** Multi-word terms also match out of order ("type alag" = "different types"), like Indic word order. */
+function allWordsPresent(words: readonly string[], needleWords: readonly string[], threshold: number): boolean {
+  const content = needleWords.filter((w) => !FILLER_WORDS.has(w));
+  if (content.length < 2) return false;
+  const keys = words.map(phoneticKey);
+  return content.every((w) => {
+    const target = phoneticKey(w);
+    return keys.some((k) => k === target || (k.length >= 3 && similarity(k, target) >= threshold));
+  });
 }
 
 export function findTerms(text: string, terms: readonly string[]): string[] {
