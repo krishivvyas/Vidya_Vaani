@@ -41,7 +41,8 @@ export function generateOfflineQuestions(
   count = 3,
 ): GeneratedQuestion[] {
   const topic = topicFrom(title);
-  const terms = glossary.filter((t) => definingSentence(text, t)).slice(0, count);
+  const specific = [...glossary].sort((x, y) => Number(y.includes(" ")) - Number(x.includes(" ")));
+  const terms = specific.filter((t) => definingSentence(text, t)).slice(0, count);
   return terms.map((term) => ({
     topic: term,
     text: fillTemplate(PHRASES[language].question, { term, topic }),

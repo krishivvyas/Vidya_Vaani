@@ -62,6 +62,7 @@ export function detectLanguage(text: string): LanguageDetection {
   const englishRatio = Math.max(0, Math.min(1, (words.length - nativeWords) / words.length));
   const native = scriptHits > 0 ? scriptCode : romanCode;
   const englishSeen = latinWords.some((w) => ENGLISH_HINTS.has(w)) || englishRatio > 0.5;
-  const primary = native && englishRatio < 0.5 ? native : englishSeen ? "en" : native ?? "unknown";
+  const nativeShare = nativeWords / words.length;
+  const primary = native && nativeShare >= 0.2 ? native : englishSeen ? "en" : native ?? "unknown";
   return { primary, englishRatio: Math.round(englishRatio * 100) / 100, codeMixed: native !== null && englishRatio > 0.1 };
 }

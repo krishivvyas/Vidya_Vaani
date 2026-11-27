@@ -19,6 +19,8 @@ export class VivaController {
   private state: ViewState = initialViewState;
   private readonly captioner = new Captioner((c) => this.onCaptions(c));
   private retryAction: (() => Promise<void>) | null = null;
+  /** Incremented on every new examiner utterance so stale async flows stop themselves. */
+  private flow = 0;
 
   constructor(private readonly listener: (s: ViewState) => void) {}
 
@@ -81,15 +83,19 @@ export class VivaController {
       question: res.questions[0]?.text ?? "", questionNumber: 1, total: res.questions.length, transcript: "",
       feedback: res.intro_speech, scores: null, scorecard: null, missing: [], lastStatus: null, notices: res.notices,
     });
-    await this.speak(res.audio);
-    if (this.state.autoListen) await this.listen();
+    if ((await this.speak(res.audio)) && this.state.autoListen) await this.listen();
   }
 
-  private async speak(audio: AudioPayload): Promise<void> {
+  /** Returns false if a newer utterance (or a restart) superseded this one. */
+  private async speak(audio: AudioPayload): Promise<boolean> {
+    const id = ++this.flow;
+    this.engine.stopPlayback();
     this.set({ mode: "speaking" });
     await this.engine.play(audio.base64).catch(() => undefined);
-    if (audio.speakWithBrowser) await this.engine.speakText(audio.text, LANGUAGES[this.state.language].bcp47);
+    if (id === this.flow && audio.speakWithBrowser) await this.engine.speakText(audio.text, LANGUAGES[this.state.language].bcp47);
+    if (id !== this.flow) return false;
     this.set({ mode: "idle" });
+    return true;
   }
 
   async listen(): Promise<void> {
@@ -134,9 +140,9 @@ export class VivaController {
       scores: res.scores ?? this.state.scores, lastStatus: res.status, question: res.next_question ?? this.state.question,
       questionNumber: res.question_number, total: res.total_questions, notices: res.notices,
     });
-    await this.speak(res.audio);
-    if (res.status === "complete") return this.set({ phase: "scorecard", scorecard: res.scorecard });
-    if (this.state.autoListen) await this.listen();
+    if (res.status === "complete") this.set({ phase: "scorecard", scorecard: res.scorecard });
+    const current = await this.speak(res.audio);
+    if (current && res.status !== "complete" && this.state.autoListen) await this.listen();
   }
 
   private onCaptions(c: CaptionState): void {
@@ -164,6 +170,7 @@ export class VivaController {
   }
 
   restart(): void {
+    this.flow += 1;
     this.engine.stopPlayback();
     this.engine.releaseMic();
     this.captioner.stop();

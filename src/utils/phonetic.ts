@@ -11,7 +11,7 @@ const PHONETIC_RULES: [RegExp, string][] = [
   [/dh/g, "d"],
   [/ck|q|c(?=[aou])/g, "k"],
   [/c(?=[eiy])/g, "s"],
-  [/ee|ea|ie|y(?=\b)/g, "i"],
+  [/ee|ea|ie|(?<=.)y/g, "i"],
   [/oo|ou/g, "u"],
   [/ae|ai|ay/g, "e"],
   [/([a-z])\1+/g, "$1"],

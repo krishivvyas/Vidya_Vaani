@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>VidyaVaani - Pitch Deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", "Noto Sans", Arial, sans-serif; color: #1e1b4b; }
+.slide { width: 1280px; height: 720px; padding: 56px 72px; page-break-after: always; position: relative; overflow: hidden;
+  background: linear-gradient(160deg, #fff7ed 0%, #ffffff 45%, #eef2ff 100%); }
+.slide:last-child { page-break-after: auto; }
+.kicker { color: #ea580c; font-weight: 700; font-size: 18px; margin: 0 0 8px; }
+h1 { font-size: 78px; margin: 120px 0 12px; } h1 span { color: #ea580c; }
+h2 { font-size: 44px; margin: 0 0 26px; line-height: 1.1; }
+p, li { font-size: 24px; line-height: 1.45; } ul { margin: 0; padding-left: 28px; } li { margin-bottom: 10px; }
+.sub { font-size: 30px; color: #475569; max-width: 980px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.card { background: #fff; border: 2px solid #fed7aa; border-radius: 18px; padding: 22px 26px; }
+.card h3 { margin: 0 0 8px; font-size: 26px; color: #c2410c; }
+.card p, .card li { font-size: 21px; }
+.quote { font-size: 30px; font-style: italic; border-left: 8px solid #f97316; padding: 10px 24px; background: #fff; border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 20px; } th, td { border: 1px solid #e2e8f0; padding: 9px 12px; text-align: left; vertical-align: top; }
+th { background: #ffedd5; }
+.big { font-size: 64px; font-weight: 800; color: #ea580c; margin: 0; }
+.foot { position: absolute; bottom: 26px; left: 72px; right: 72px; font-size: 16px; color: #64748b; display: flex; justify-content: space-between; }
+</style></head><body>
+
+<section class="slide">
+  <p class="kicker">Hackathon Round 2 · Working prototype</p>
+  <h1>Vidya<span>Vaani</span></h1>
+  <p class="sub">A voice-first viva coach that lets regional-medium engineering, polytechnic and ITI students practise oral exams in their mother tongue mixed with English.</p>
+  <p class="quote">"Operating system ma deadlock su che, ane teni char conditions samjhavo?"</p>
+  <div class="foot"><span>Gujarati · Hindi · Marathi · Tamil + English</span><span>Open source · runs with zero API keys</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Problem</p>
+  <h2>Students understand the concept, but lose marks in the English viva</h2>
+  <div class="cols">
+    <div class="card"><h3>Who has the problem</h3><ul>
+      <li>First-generation students in tier-2/3 engineering colleges, polytechnics and ITIs.</li>
+      <li>Studied in Gujarati, Hindi, Marathi or Tamil up to Class 12.</li>
+      <li>They think in their mother tongue plus English terms: "deadlock", "polymorphism", "debit balance".</li></ul></div>
+    <div class="card"><h3>Why it is not solved today</h3><ul>
+      <li>Vivas and interviews are oral and in English; students freeze and cannot explain fluently.</li>
+      <li>A professor with 60 to 100 students cannot give each one personal oral practice.</li>
+      <li>Existing apps are English-only, text-based, or test grammar instead of engineering concepts.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Solution</p>
+  <h2>An AI external examiner that listens in your language</h2>
+  <ul>
+    <li><b>Upload a chapter</b> (PDF, or a photo read with OCR). VidyaVaani builds a technical glossary and 3 conceptual viva questions with hidden grading rubrics.</li>
+    <li><b>Live Viva Studio:</b> one screen, a waveform and a big mic. No typing. The examiner asks the question aloud in code-mixed speech.</li>
+    <li><b>Speak naturally</b> in any mix of mother tongue and English. Live captions stream as you speak; voice-activity detection knows when you are done.</li>
+    <li><b>Instant spoken feedback:</b> confirms correct logic, explains missing points in simple mother-tongue phrasing, and asks one follow-up question, like a real examiner.</li>
+    <li><b>Scorecard:</b> Conceptual Accuracy, Technical Vocabulary and Clarity, plus a "Practice Weak Topic" loop (button or voice command).</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <p class="kicker">Built for real conditions</p>
+  <h2>Designed for noisy hostels, accents and code-switching</h2>
+  <div class="cols">
+    <div class="card"><h3>Speech robustness</h3><ul>
+      <li>WebRTC noise suppression; answers under 65% speech confidence are never penalised. The examiner asks to repeat instead.</li>
+      <li>Accent-tolerant phonetic matching: "dedlok" and "ડેડલોક" both count as deadlock.</li>
+      <li>Per-utterance language detection, so mid-sentence switching never fails.</li></ul></div>
+    <div class="card"><h3>Student-friendly pacing</h3><ul>
+      <li>A 4-second thinking pause before cut-off; 2.5 seconds once the student is fluent.</li>
+      <li>After 8 seconds of silence: "Jitna yaad hai utna bolo, ya 'skip' kaho."</li>
+      <li>Every failure shows a friendly message with a retry button, never a blank screen.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Who it is for</p>
+  <h2>Users and market size (India, approximate)</h2>
+  <div class="cols">
+    <div><ul>
+      <li><b>Engineering (B.E./B.Tech):</b> roughly 37 lakh enrolled students (AISHE 2021-22).</li>
+      <li><b>Polytechnic diploma:</b> 10+ lakh students across 3,000+ institutes.</li>
+      <li><b>ITIs:</b> about 14,000+ institutes with around 25 lakh training seats (DGT).</li>
+      <li>A large share are first-generation learners from regional-medium schools.</li></ul></div>
+    <div class="card"><h3>Who pays and who uses it</h3><ul>
+      <li><b>Students:</b> free practice; freemium for unlimited vivas.</li>
+      <li><b>Colleges and polytechnics:</b> per-student annual licence with class dashboards (NAAC/NBA outcome evidence).</li>
+      <li><b>State skill missions and placement cells:</b> interview readiness at scale.</li></ul></div>
+  </div>
+  <div class="foot"><span>Figures are approximate public estimates (AISHE, AICTE, DGT) and will be verified before the finale.</span><span></span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">What it depends on</p>
+  <h2>Every paid service has a free fallback built in</h2>
+  <table>
+    <tr><th>Layer</th><th>Primary (when a key is set)</th><th>Built-in fallback (no key, cost spike or outage)</th></tr>
+    <tr><td>Speech-to-text</td><td>Whisper-compatible API (e.g. Groq) with glossary vocabulary prompt; Sarvam Saarika for Indic speech</td><td>Browser speech recognition (free, on-device or online in Chrome/Edge); self-hosted Whisper possible</td></tr>
+    <tr><td>AI examiner (LLM)</td><td>Any OpenAI-compatible model: Groq Llama 3.1 8B (free tier), OpenAI, Gemini or local Ollama</td><td>Deterministic rubric grader with phonetic matching; template question generator</td></tr>
+    <tr><td>Text-to-speech</td><td>Sarvam Bulbul Indic voices</td><td>Browser speech synthesis plus a WAV earcon</td></tr>
+    <tr><td>Documents</td><td>unpdf (PDF text), tesseract.js OCR</td><td>Local and open source: no external dependency</td></tr>
+  </table>
+  <p>Providers sit behind swappable interfaces. A timeout or HTTP 429 automatically falls through to the next provider, so switching vendor is a configuration change, not a code change.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker">Launch plan</p>
+  <h2>From one classroom to state-wide skill missions</h2>
+  <div class="cols">
+    <div class="card"><h3>First users (months 0 to 3)</h3><ul>
+      <li>Pilot with 3 to 5 polytechnics and engineering colleges in Gujarat and Maharashtra through faculty and Training and Placement officers.</li>
+      <li>Student ambassadors run "viva weeks" before practical exams.</li>
+      <li>Free WhatsApp-shareable link; works on low-end Android Chrome.</li></ul></div>
+    <div class="card"><h3>Growth (months 3 to 12)</h3><ul>
+      <li>Syllabus packs for GTU, MSBTE, Anna University and AKTU subjects.</li>
+      <li>Faculty dashboard: class weak topics, readiness trends.</li>
+      <li>Partnerships with state skill missions and ITIs; Hindi and Tamil go-to-market next.</li>
+      <li>Expand from viva practice to placement interview practice.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Prototype status</p>
+  <h2>Working today</h2>
+  <div class="cols">
+    <ul>
+      <li>End-to-end voice loop: setup, live studio, spoken answer, evaluation and probe, scorecard, practice weak topic.</li>
+      <li>4 language modes; PDF, photo (OCR) and text upload; 2 built-in sample chapters.</li>
+      <li>Starts with no API keys: <b>docker compose up --build</b>; Vercel-ready stateless sessions.</li>
+    </ul>
+    <ul>
+      <li>103 automated tests across 4 layers; above 90% coverage on core logic.</li>
+      <li>Accessibility: skip link, live regions for captions and scores, keyboard-operable controls.</li>
+      <li>Prompt-injection sanitizing, encrypted sessions, no secrets in code.</li>
+    </ul>
+  </div>
+  <p class="big">Bolo, samjhao, score karo.</p>
+  <div class="foot"><span>github.com/krishivvyas/VidyaVaani</span><span>VidyaVaani</span></div>
+</section>
+</body></html>

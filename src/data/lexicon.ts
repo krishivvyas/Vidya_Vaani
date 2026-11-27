@@ -11,7 +11,7 @@ export const TECH_LEXICON: readonly string[] = [
   "transformer", "induction motor", "torque", "stress", "strain", "modulus of elasticity",
   "thermodynamics", "entropy", "enthalpy", "debit", "credit", "debit balance", "credit balance",
   "trial balance", "ledger", "journal", "depreciation", "balance sheet", "assets", "liabilities",
-  "protocol", "router", "tcp", "ip address", "bandwidth", "latency", "compiler", "interpreter",
+  "round robin", "time quantum", "burst time", "context switch", "cpu scheduling", "protocol", "router", "tcp", "ip address", "bandwidth", "latency", "compiler", "interpreter",
 ];
 
 export const STOPWORDS: ReadonlySet<string> = new Set([
@@ -22,4 +22,6 @@ export const STOPWORDS: ReadonlySet<string> = new Set([
   "had", "may", "must", "should", "would", "could", "more", "most", "other", "some", "only",
   "chapter", "figure", "example", "page", "unit", "section", "following", "called", "used",
   "using", "use", "given", "known", "since", "where", "what", "how", "why", "while", "between",
+  "time", "first", "second", "simple", "fixed", "small", "smallest", "large", "minimum", "maximum",
+  "average", "long", "short", "does", "make", "makes", "gets", "very", "many", "much", "same", "different",
 ]);

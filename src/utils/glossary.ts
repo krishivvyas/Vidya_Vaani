@@ -31,6 +31,13 @@ export function lexiconHits(text: string): string[] {
   return TECH_LEXICON.filter((term) => haystack.includes(` ${term} `));
 }
 
+/** Title-Cased multi-word names ("Round Robin", "Shortest Job First") are strong term signals. */
+export function capitalizedPhrases(text: string): string[] {
+  const matches = text.match(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3}\b/g) ?? [];
+  const phrases = matches.map((m) => m.toLowerCase()).filter((m) => !STOPWORDS.has(m.split(" ")[0] ?? ""));
+  return Array.from(new Set(phrases));
+}
+
 export function extractGlossary(text: string, limit: number = LIMITS.maxGlossaryTerms): string[] {
   if (!text.trim() || limit <= 0) return [];
   const seeded = lexiconHits(text);
@@ -39,7 +46,7 @@ export function extractGlossary(text: string, limit: number = LIMITS.maxGlossary
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([phrase]) => phrase);
   const merged: string[] = [];
-  for (const term of [...seeded, ...frequent]) {
+  for (const term of [...seeded, ...capitalizedPhrases(text), ...frequent]) {
     const covered = merged.some((m) => m === term || (m.includes(" ") && m.split(" ").includes(term)));
     if (!covered) merged.push(term);
     if (merged.length >= limit) break;

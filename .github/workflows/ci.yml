@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:coverage
+      - run: npm run build
+      - name: Start without any keys and run live API smoke tests
+        run: |
+          npx next start -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000 > /dev/null && break; sleep 1; done
+          node scripts/api-smoke.mjs http://localhost:3000
+          if grep -iE "unhandled|uncaught|TypeError" server.log; then exit 1; fi
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose up --build (no .env, no keys)
+        run: docker compose up --build -d
+      - name: Main screen responds on port 3000
+        run: |
+          for i in $(seq 1 60); do curl -sf http://localhost:3000 > page.html && break; sleep 2; done
+          grep -q "VidyaVaani" page.html
+          node scripts/api-smoke.mjs http://localhost:3000
+      - name: Logs
+        if: always()
+        run: docker compose logs

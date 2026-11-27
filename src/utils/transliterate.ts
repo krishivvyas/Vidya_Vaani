@@ -32,11 +32,13 @@ function gujaratiToDevanagari(ch: string): string {
   return ch;
 }
 
-function transliterateChar(ch: string, next: string): { out: string; inherentA: boolean } {
+/** Inherent "a" is kept unless a mark follows or schwa deletion applies (C a C+matra). */
+function transliterateChar(ch: string, next: string, afterNext: string): { out: string; inherentA: boolean } {
   const consonant = CONSONANTS[ch];
   if (consonant !== undefined) {
     const nextIsMark = next === VIRAMA || next in MATRAS || next === NUKTA;
-    return { out: consonant, inherentA: !nextIsMark };
+    const schwaDeleted = next in CONSONANTS && afterNext in MATRAS;
+    return { out: consonant, inherentA: !nextIsMark && !schwaDeleted };
   }
   return { out: VOWELS[ch] ?? MATRAS[ch] ?? (ch === VIRAMA || ch === NUKTA ? "" : ch), inherentA: false };
 }
@@ -52,7 +54,7 @@ export function transliterateToLatin(text: string): string {
   for (let i = 0; i < chars.length; i += 1) {
     const ch = chars[i] ?? "";
     const next = chars[i + 1] ?? "";
-    const { out: piece, inherentA } = transliterateChar(ch, next);
+    const { out: piece, inherentA } = transliterateChar(ch, next, chars[i + 2] ?? "");
     const atWordEnd = !/[\u0900-\u097F]/.test(next);
     out += piece + (inherentA && !atWordEnd ? "a" : "");
   }

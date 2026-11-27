@@ -1,0 +1,19 @@
+# Start with: docker compose up --build   ->  open http://localhost:3000
+# No keys are required. Optional keys are read from your shell or a .env file next to this file.
+services:
+  vidyavaani:
+    build: .
+    image: vidyavaani:latest
+    ports:
+      - "3000:3000"
+    environment:
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      STT_API_KEY: ${STT_API_KEY:-}
+      STT_BASE_URL: ${STT_BASE_URL:-}
+      STT_MODEL: ${STT_MODEL:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      OCR_LANGS: ${OCR_LANGS:-eng}
+    restart: unless-stopped

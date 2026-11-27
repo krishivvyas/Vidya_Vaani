@@ -20,8 +20,7 @@ interface ChatConfig {
 
 async function chat(cfg: ChatConfig, messages: { role: string; content: string }[]): Promise<unknown> {
   const { apiKey, baseUrl, model, fetchImpl } = cfg;
-  {
-    const body = await requestJson<ChatResponse>(
+  const body = await requestJson<ChatResponse>(
       `${baseUrl}/chat/completions`,
       {
         method: "POST",
@@ -30,10 +29,9 @@ async function chat(cfg: ChatConfig, messages: { role: string; content: string }
       },
       { timeoutMs: TIMEOUTS.llmMs, fetchImpl },
     );
-    const parsed = extractJsonObject(body.choices?.[0]?.message?.content ?? "");
-    if (parsed === null) throw new ProviderError("LLM returned no JSON object");
-    return parsed;
-  }
+  const parsed = extractJsonObject(body.choices?.[0]?.message?.content ?? "");
+  if (parsed === null) throw new ProviderError("LLM returned no JSON object");
+  return parsed;
 }
 
 export function createOpenAiLlm(apiKey: string, baseUrl: string, model: string, fetchImpl?: FetchLike): LlmProvider {
